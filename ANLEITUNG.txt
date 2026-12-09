@@ -1,0 +1,4 @@
+E-Auto Energie V0.3
+Nur diese Dateien auf einem HTTPS-Webhost bereitstellen. Keine JSON-Sicherung hochladen.
+Die separate PDF-Anleitung erläutert Google Cloud, Chrome und Android.
+Die App startet leer. Vor dem ersten Cloud-Abgleich die aktuelle V0.2-JSON-Sicherung auf dem Hauptgerät importieren.
