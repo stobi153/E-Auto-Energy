@@ -34,16 +34,50 @@ jobs:
             echo '::error::EAUTO_DEBUG_KEYSTORE_B64 fehlt. Build gestoppt, keine neue Signatur erzeugt.'
             exit 1
           fi
-          mkdir -p "$HOME/.android"
           umask 077
-          printf '%s' "$EAUTO_KEYSTORE_B64" | base64 --decode > "$HOME/.android/debug.keystore"
-          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+          keystore="$RUNNER_TEMP/eauto-fixed-signing.jks"
+          printf '%s' "$EAUTO_KEYSTORE_B64" | base64 --decode > "$keystore"
+          keytool -list -keystore "$keystore" -storetype JKS -storepass android -alias androiddebugkey >/dev/null
+          expected=$(keytool -exportcert -keystore "$keystore" -storetype JKS -storepass android -alias androiddebugkey | sha1sum | cut -d ' ' -f1)
+          [[ "$expected" =~ ^[0-9a-f]{40}$ ]]
+          printf 'EAUTO_KEYSTORE_PATH=%s\nEAUTO_EXPECTED_SHA1=%s\n' "$keystore" "$expected" >> "$GITHUB_ENV"
           echo 'Private, wiederverwendbare Testsignatur aktiv.' >> "$GITHUB_STEP_SUMMARY"
       - name: Quellcode entpacken
         run: unzip -q E-Auto-Android-V0.4.10-Quellcode.zip -d android-build
+      - name: Gradle fest an privaten Schluessel binden
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          p = Path('android-build/app/build.gradle')
+          s = p.read_text()
+          anchor = 'android {'
+          if s.count(anchor) != 1 or 'signingConfigs' in s or 'buildTypes' in s:
+              raise SystemExit('Unerwarteter Gradle-Aufbau: Signatur-Konfiguration nicht automatisch geaendert.')
+          config = """
+           signingConfigs {
+            debug {
+             storeFile file(System.getenv('EAUTO_KEYSTORE_PATH'))
+             storeType 'JKS'
+             storePassword 'android'
+             keyAlias 'androiddebugkey'
+             keyPassword 'android'
+            }
+           }
+           buildTypes {
+            debug { signingConfig signingConfigs.debug }
+           }
+          """
+          p.write_text(s.replace(anchor, anchor + config, 1))
+          PYCODE
       - name: APK kompilieren
         working-directory: android-build
-        run: gradle --no-daemon :app:assembleDebug
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f "$EAUTO_KEYSTORE_PATH"
+          gradle --no-daemon --no-build-cache :app:clean :app:assembleDebug
       - name: APK und SHA-1 bereitstellen
         shell: bash
         run: |
@@ -52,7 +86,7 @@ jobs:
           cp android-build/app/build/outputs/apk/debug/app-debug.apk ergebnis/E-Auto-Energie-V0.4.10-Test.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs ergebnis/E-Auto-Energie-V0.4.10-Test.apk | tee zertifikat.txt
           python3 -c 'import re; from pathlib import Path; s=Path("zertifikat.txt").read_text(); h=re.search(r"certificate SHA-1 digest:\s*([0-9a-fA-F:]+)",s).group(1).replace(":", "").upper(); assert len(h)==40; Path("ergebnis/SHA1.txt").write_text(":".join(h[i:i+2] for i in range(0,40,2))+"\n")'
-          expected=$(keytool -exportcert -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | sha1sum | cut -d ' ' -f1)
+          expected="$EAUTO_EXPECTED_SHA1"
           actual=$(tr -d ':\n\r' < ergebnis/SHA1.txt | tr '[:upper:]' '[:lower:]')
           if [ "$expected" != "$actual" ]; then
             echo '::error::APK-Signatur stimmt nicht mit dem hinterlegten Schluessel ueberein.'
@@ -66,3 +100,7 @@ jobs:
           name: E-Auto-Energie-V0.4.10-Android
           path: ergebnis/
           if-no-files-found: error
+      - name: Privaten Schluessel vom Runner entfernen
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/eauto-fixed-signing.jks"
