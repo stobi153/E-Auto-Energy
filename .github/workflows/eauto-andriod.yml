@@ -5,7 +5,7 @@ permissions:
   contents: read
 jobs:
   apk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -16,22 +16,29 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Android SDK vorbereiten
+        uses: android-actions/setup-android@v4
       - name: Android SDK installieren
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-      - name: Optionalen privaten Testsignaturschluessel verwenden
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0'
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+      - name: Festen privaten Testsignaturschluessel verwenden
         env:
           EAUTO_KEYSTORE_B64: ${{ secrets.EAUTO_DEBUG_KEYSTORE_B64 }}
         shell: bash
         run: |
-          if [ -n "$EAUTO_KEYSTORE_B64" ]; then
-            mkdir -p "$HOME/.android"
-            printf '%s' "$EAUTO_KEYSTORE_B64" | base64 --decode > "$HOME/.android/debug.keystore"
-            chmod 600 "$HOME/.android/debug.keystore"
-            keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
-            echo 'Private, wiederverwendbare Testsignatur aktiv.' >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo 'Achtung: frische Debug-Signatur. Nur dieses APK verwenden; beim nächsten Build kann der SHA-1 abweichen.' >> "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          if [ -z "$EAUTO_KEYSTORE_B64" ]; then
+            echo '::error::EAUTO_DEBUG_KEYSTORE_B64 fehlt. Build gestoppt, keine neue Signatur erzeugt.'
+            exit 1
           fi
+          mkdir -p "$HOME/.android"
+          umask 077
+          printf '%s' "$EAUTO_KEYSTORE_B64" | base64 --decode > "$HOME/.android/debug.keystore"
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+          echo 'Private, wiederverwendbare Testsignatur aktiv.' >> "$GITHUB_STEP_SUMMARY"
       - name: Quellcode entpacken
         run: unzip -q E-Auto-Android-V0.4.10-Quellcode.zip -d android-build
       - name: APK kompilieren
@@ -40,10 +47,17 @@ jobs:
       - name: APK und SHA-1 bereitstellen
         shell: bash
         run: |
+          set -euo pipefail
           mkdir -p ergebnis
           cp android-build/app/build/outputs/apk/debug/app-debug.apk ergebnis/E-Auto-Energie-V0.4.10-Test.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs ergebnis/E-Auto-Energie-V0.4.10-Test.apk | tee zertifikat.txt
           python3 -c 'import re; from pathlib import Path; s=Path("zertifikat.txt").read_text(); h=re.search(r"certificate SHA-1 digest:\s*([0-9a-fA-F:]+)",s).group(1).replace(":", "").upper(); assert len(h)==40; Path("ergebnis/SHA1.txt").write_text(":".join(h[i:i+2] for i in range(0,40,2))+"\n")'
+          expected=$(keytool -exportcert -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | sha1sum | cut -d ' ' -f1)
+          actual=$(tr -d ':\n\r' < ergebnis/SHA1.txt | tr '[:upper:]' '[:lower:]')
+          if [ "$expected" != "$actual" ]; then
+            echo '::error::APK-Signatur stimmt nicht mit dem hinterlegten Schluessel ueberein.'
+            exit 1
+          fi
           echo '### Android OAuth – dieses APK-Build' >> "$GITHUB_STEP_SUMMARY"
           echo 'Paketname: `de.stobi153.eauto.nativeapp`' >> "$GITHUB_STEP_SUMMARY"
           echo "SHA-1: \`$(cat ergebnis/SHA1.txt)\`" >> "$GITHUB_STEP_SUMMARY"
