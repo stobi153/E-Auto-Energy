@@ -1,0 +1,54 @@
+name: E-Auto Energie Android V0.4.10
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Android SDK installieren
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Optionalen privaten Testsignaturschluessel verwenden
+        env:
+          EAUTO_KEYSTORE_B64: ${{ secrets.EAUTO_DEBUG_KEYSTORE_B64 }}
+        shell: bash
+        run: |
+          if [ -n "$EAUTO_KEYSTORE_B64" ]; then
+            mkdir -p "$HOME/.android"
+            printf '%s' "$EAUTO_KEYSTORE_B64" | base64 --decode > "$HOME/.android/debug.keystore"
+            chmod 600 "$HOME/.android/debug.keystore"
+            keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+            echo 'Private, wiederverwendbare Testsignatur aktiv.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Achtung: frische Debug-Signatur. Nur dieses APK verwenden; beim nächsten Build kann der SHA-1 abweichen.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Quellcode entpacken
+        run: unzip -q E-Auto-Android-V0.4.10-Quellcode.zip -d android-build
+      - name: APK kompilieren
+        working-directory: android-build
+        run: gradle --no-daemon :app:assembleDebug
+      - name: APK und SHA-1 bereitstellen
+        shell: bash
+        run: |
+          mkdir -p ergebnis
+          cp android-build/app/build/outputs/apk/debug/app-debug.apk ergebnis/E-Auto-Energie-V0.4.10-Test.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs ergebnis/E-Auto-Energie-V0.4.10-Test.apk | tee zertifikat.txt
+          python3 -c 'import re; from pathlib import Path; s=Path("zertifikat.txt").read_text(); h=re.search(r"certificate SHA-1 digest:\s*([0-9a-fA-F:]+)",s).group(1).replace(":", "").upper(); assert len(h)==40; Path("ergebnis/SHA1.txt").write_text(":".join(h[i:i+2] for i in range(0,40,2))+"\n")'
+          echo '### Android OAuth – dieses APK-Build' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Paketname: `de.stobi153.eauto.nativeapp`' >> "$GITHUB_STEP_SUMMARY"
+          echo "SHA-1: \`$(cat ergebnis/SHA1.txt)\`" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: E-Auto-Energie-V0.4.10-Android
+          path: ergebnis/
+          if-no-files-found: error
