@@ -1,4 +1,4 @@
-E-AUTO ENERGIE – PC | V0.4.10.1
+E-AUTO ENERGIE – PC | V0.4.11
 ================================
 Nur PC-Web-App. Android bleibt V0.4.10. Keine Änderung an der Wetter-App.
 Eigene feste PWA-ID /e-auto-energie-pc, eigenes Blitzsymbol, eigener
@@ -22,7 +22,7 @@ Die Rechenlogik, Fahrzeugdaten, Google-Projekt und Speicher-Schlüssel bleiben g
    Sie funktioniert erst nach Veröffentlichung. Bei einem vorhandenen Fahrzeug-Repo
    dessen bisherige Pages-Adresse verwenden. Dieselbe GitHub-Pages-Origin bedeutet:
    keine neue Web-OAuth-ID nötig, sofern die bisherige richtig eingerichtet war.
-5. Seite in Chrome/Edge öffnen, V0.4.10.1 und Titel E-Auto Energie – PC prüfen.
+5. Seite in Chrome/Edge öffnen, V0.4.11 und Titel E-Auto Energie – PC prüfen.
    Mit demselben Google-Konto verbinden und Datenbestand kontrollieren.
 6. Die neue App über das Browser-Menü installieren. Wenn die alte Fahrzeug-PWA oder
    eine falsche Verknüpfung noch existiert, erst nach bestätigter Sicherung und Sync
@@ -37,3 +37,5 @@ bei GitHub Pages, verwenden aber verschiedene lokale Speicherschlüssel. Der neu
 Worker bedient nur seine eigene Scope und seinen eigenen Cache. Die alte Fahrzeug-
 Cache-Installation wird nicht global gelöscht. Eine falsch veröffentlichte Wetter-App
 kann dieses Paket nicht eigenständig reparieren; die getrennten Repos sind wichtig.
+
+UI-Update: bestehende drive-config.js unverändert behalten.
