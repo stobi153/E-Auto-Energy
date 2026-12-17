@@ -1,4 +1,4 @@
-E-Auto Energie PC V0.5.2 – Leisten wie Wetter V0.5.8
+E-Auto Energie PC V0.5.3 – Animationen und Menü-Wischgeste
 
 Diese Dateien in das bestehende Fahrzeug-Repository veröffentlichen.
 Drive-Konfiguration drive-config.js und die vorhandene cloud-providers.js nicht überschreiben.
@@ -11,3 +11,5 @@ Vollständige Einrichtung: E-Auto-V0.5.0-Einrichtung-Clouddienste.txt im Gesamtp
 Neu V0.5.1: Verbrennervergleich je Fahrzeug; Jahr oder ODO, frei einstellbarer Referenzverbrauch und Kraftstoffpreis. Vergleichswerte sind lokale Anzeigeeinstellungen je Fahrzeug; Synchronisierung und Datenformat unverändert.
 
 Neu V0.5.2: Skalierung der Kopf- und Favoritenleiste wie Wetter V0.5.8. Verbrennervergleich, Daten und Cloud-Anbindung unverändert.
+
+Neu V0.5.3: Animationen nach Wetter V0.5.9; Menü-Wischgeste innerhalb der linken Seite. Android-Systemrand bleibt frei.
