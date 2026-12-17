@@ -1,41 +1,13 @@
-E-AUTO ENERGIE – PC | V0.4.11
-================================
-Nur PC-Web-App. Android bleibt V0.4.10. Keine Änderung an der Wetter-App.
-Eigene feste PWA-ID /e-auto-energie-pc, eigenes Blitzsymbol, eigener
-Manifest-Dateiname und je Veröffentlichungsverzeichnis getrennter Offline-Cache.
-Die Rechenlogik, Fahrzeugdaten, Google-Projekt und Speicher-Schlüssel bleiben gleich.
+E-Auto Energie PC V0.5.2 – Leisten wie Wetter V0.5.8
 
-1. Vor dem Wechsel die bisherige Fahrzeug-App synchronisieren und eine vollständige
-   JSON-Sicherung aus der App speichern. Nicht die reine Auswertungsdatei verwenden.
-2. Auf GitHub ein eigenes Repository E-Auto-Energie-PC anlegen (oder ein bereits
-   ausschließlich für die Fahrzeug-Web-App verwendetes Repo weiter nutzen).
-   NICHT das Wetter-Repo und NICHT dessen Pages-Verzeichnis verwenden.
-   Für GitHub Pages im kostenlosen Tarif öffentliches Repository verwenden.
-3. ZIP entpacken und die Dateien in das Pages-Verzeichnis des Fahrzeug-Repo hochladen.
-   Die bisherige E-Auto drive-config.js dort beibehalten oder aus dem bisherigen
-   Fahrzeug-Web-Repo kopieren. Für eine Ersteinrichtung drive-config.example.js als
-   drive-config.js kopieren und die öffentliche WEB-Client-ID aus e-auto-energy einsetzen.
-   Keine Wetter-Client-ID, keine privaten JSON-Sicherungen, keine Secrets hochladen.
-   GitHub Pages: Settings > Pages > Deploy from a branch > main > / (root).
-4. Bei neuem Repo lautet die erwartete Adresse:
-   https://stobi153.github.io/E-Auto-Energie-PC/
-   Sie funktioniert erst nach Veröffentlichung. Bei einem vorhandenen Fahrzeug-Repo
-   dessen bisherige Pages-Adresse verwenden. Dieselbe GitHub-Pages-Origin bedeutet:
-   keine neue Web-OAuth-ID nötig, sofern die bisherige richtig eingerichtet war.
-5. Seite in Chrome/Edge öffnen, V0.4.11 und Titel E-Auto Energie – PC prüfen.
-   Mit demselben Google-Konto verbinden und Datenbestand kontrollieren.
-6. Die neue App über das Browser-Menü installieren. Wenn die alte Fahrzeug-PWA oder
-   eine falsche Verknüpfung noch existiert, erst nach bestätigter Sicherung und Sync
-   die alte Verknüpfung/App entfernen, OHNE Browser-/Websitedaten zu löschen.
-   Die Wetter-App nicht deinstallieren, keine globalen Browserdaten löschen.
-7. Test: Wetter-App und Fahrzeug-App getrennt starten, Fenstername und Icon prüfen,
-   Fahrzeugdaten auf APK und PC vergleichen. Kein Cloud Run erforderlich.
+Diese Dateien in das bestehende Fahrzeug-Repository veröffentlichen.
+Drive-Konfiguration drive-config.js und die vorhandene cloud-providers.js nicht überschreiben.
+cloud-providers.example.js bei Bedarf als cloud-providers.js kopieren und nur öffentliche IDs ergänzen.
+Die Datei oauth-android.html gehört zum Paket, auch wenn sie primär für Dropbox auf Android verwendet wird.
+Die PC-Installations-ID /e-auto-energie-pc bleibt unverändert. APK und Wetter-App haben andere IDs.
+Vor Update: vollständige JSON-Sicherung und Sync. Alle Geräte aktualisieren, bevor die Garage geändert wird.
+Vollständige Einrichtung: E-Auto-V0.5.0-Einrichtung-Clouddienste.txt im Gesamtpaket.
 
-Hinweis: Die Manifest-ID ändert sich bewusst. Dadurch kann Chrome die neue PC-App
-als zusätzliche Installation anbieten. Beide Apps teilen weiterhin den Browser-Origin
-bei GitHub Pages, verwenden aber verschiedene lokale Speicherschlüssel. Der neue
-Worker bedient nur seine eigene Scope und seinen eigenen Cache. Die alte Fahrzeug-
-Cache-Installation wird nicht global gelöscht. Eine falsch veröffentlichte Wetter-App
-kann dieses Paket nicht eigenständig reparieren; die getrennten Repos sind wichtig.
+Neu V0.5.1: Verbrennervergleich je Fahrzeug; Jahr oder ODO, frei einstellbarer Referenzverbrauch und Kraftstoffpreis. Vergleichswerte sind lokale Anzeigeeinstellungen je Fahrzeug; Synchronisierung und Datenformat unverändert.
 
-UI-Update: bestehende drive-config.js unverändert behalten.
+Neu V0.5.2: Skalierung der Kopf- und Favoritenleiste wie Wetter V0.5.8. Verbrennervergleich, Daten und Cloud-Anbindung unverändert.

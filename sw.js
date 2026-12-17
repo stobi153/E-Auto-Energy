@@ -1,5 +1,5 @@
 // E-Auto Energie PC only. No global cache fallback, no weather cache changes.
-const VERSION='0.4.11';
+const VERSION='0.5.2';
 const SCOPE=new URL(self.registration.scope);
 const PREFIX='eauto-pc:'+SCOPE.href+':';
 const CACHE=PREFIX+VERSION;
@@ -7,6 +7,8 @@ const url=p=>new URL(p,SCOPE).href;
 const INDEX=url('index.html');
 const MANIFEST=url('eauto-pc.webmanifest');
 const CONFIG=url('drive-config.js');
+const PROVIDERS=url('cloud-providers.js');
+const configMarker=u=>u===CONFIG?'EAUTO_DRIVE_CLIENT_ID':'EAUTO_CLOUD_PROVIDERS';
 const ASSETS=[INDEX,MANIFEST,url('eauto-pc-icon-192.png'),url('eauto-pc-icon-512.png')];
 const marker='name="eauto-pc-release" content="'+VERSION+'"';
 async function checked(u,r){
@@ -20,7 +22,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  try{
   const responses=await Promise.all(ASSETS.map(async u=>[u,await checked(u,await fetch(u,{cache:'reload'}))]));
   await Promise.all(responses.map(([u,r])=>c.put(u,r)));
-  try{const r=await fetch(CONFIG,{cache:'reload'});if(r.ok&&!r.redirected&&(await r.clone().text()).includes('EAUTO_DRIVE_CLIENT_ID'))await c.put(CONFIG,r)}catch{}
+  for(const u of [CONFIG,PROVIDERS]){try{const r=await fetch(u,{cache:'reload'});if(r.ok&&!r.redirected&&(await r.clone().text()).includes(configMarker(u)))await c.put(u,r)}catch{}}
   await self.skipWaiting();
  }catch(err){await caches.delete(CACHE);throw err}
 })()));
@@ -33,18 +35,18 @@ self.addEventListener('fetch',e=>{
  if(r.method!=='GET'||u.origin!==SCOPE.origin||!u.pathname.startsWith(SCOPE.pathname))return;
  const isApp=r.mode==='navigate'&&(u.pathname===SCOPE.pathname||u.pathname===new URL(INDEX).pathname);
  const key=isApp?INDEX:u.href;
- if(!isApp&&key!==CONFIG&&!ASSETS.includes(key))return;
+ if(!isApp&&key!==CONFIG&&key!==PROVIDERS&&!ASSETS.includes(key))return;
  e.respondWith((async()=>{
   const c=await caches.open(CACHE);
-  if(key===INDEX||key===CONFIG){
+  if(key===INDEX||key===CONFIG||key===PROVIDERS){
    try{
     const response=await fetch(r,{cache:'no-cache'});
     if(key===INDEX)await checked(INDEX,response);
-    else if(!response.ok||response.redirected||!(await response.clone().text()).includes('EAUTO_DRIVE_CLIENT_ID'))throw Error('E-Auto configuration unavailable');
+    else if(!response.ok||response.redirected||!(await response.clone().text()).includes(configMarker(key)))throw Error('E-Auto configuration unavailable');
     await c.put(key,response.clone());return response;
    }catch{
     const cached=await c.match(key);if(cached)return cached;
-    if(key===CONFIG)return new Response('window.EAUTO_DRIVE_CLIENT_ID="";', {headers:{'Content-Type':'application/javascript'}});
+    if(key===CONFIG||key===PROVIDERS)return new Response(key===CONFIG?'window.EAUTO_DRIVE_CLIENT_ID="";':'window.EAUTO_CLOUD_PROVIDERS={};', {headers:{'Content-Type':'application/javascript'}});
     return new Response('E-Auto Energie PC: Bitte die richtige GitHub-Pages-Adresse öffnen und die App online aktualisieren.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
    }
   }

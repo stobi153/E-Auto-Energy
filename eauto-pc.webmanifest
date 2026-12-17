@@ -2,7 +2,7 @@
   "id": "/e-auto-energie-pc",
   "name": "E-Auto Energie – PC",
   "short_name": "E-Auto PC",
-  "description": "Ladeenergie und Kosten für Twingo und ATTO 2",
+  "description": "Ladeenergie und Kosten für deine Fahrzeuge",
   "lang": "de",
   "start_url": "./index.html?app=eauto-energie-pc",
   "scope": "./",
