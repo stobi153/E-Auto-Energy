@@ -1,4 +1,4 @@
-name: E-Auto Energie Android V0.4.11
+name: E-Auto Energie Android V0.5.2
 on:
   workflow_dispatch:
 permissions:
@@ -43,7 +43,46 @@ jobs:
           printf 'EAUTO_KEYSTORE_PATH=%s\nEAUTO_EXPECTED_SHA1=%s\n' "$keystore" "$expected" >> "$GITHUB_ENV"
           echo 'Private, wiederverwendbare Testsignatur aktiv.' >> "$GITHUB_STEP_SUMMARY"
       - name: Quellcode entpacken
-        run: unzip -q E-Auto-Android-V0.4.11-Quellcode.zip -d android-build
+        run: unzip -q E-Auto-Android-V0.5.2-Quellcode.zip -d android-build
+      - name: Oeffentliche Cloud-Client-IDs aus Repository uebernehmen
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import json, re
+          from urllib.parse import urlsplit
+          source = Path('cloud-providers.js')
+          target = Path('android-build/app/src/main/assets/cloud-providers.js')
+          if not source.exists():
+              print('Keine zusaetzlichen Provider konfiguriert; Google Drive und WebDAV bleiben nutzbar.')
+              raise SystemExit(0)
+          text = source.read_text(encoding='utf-8-sig')
+          text = re.sub(r'^\s*//[^\n]*\n', '', text, flags=re.M).strip()
+          match = re.fullmatch(r'window\.EAUTO_CLOUD_PROVIDERS\s*=\s*(\{.*\})\s*;?', text, re.S)
+          if not match:
+              raise SystemExit('cloud-providers.js: nur die dokumentierte JSON-Zuweisung ist erlaubt.')
+          config = json.loads(match.group(1))
+          if not isinstance(config, dict) or set(config) - {'onedrive','dropbox','dropboxAndroidRedirect'}:
+              raise SystemExit('Unerwartete Cloud-Konfigurationsfelder. Keine Secrets hinterlegen.')
+          for key in ('onedrive','dropbox','dropboxAndroidRedirect'):
+              if not isinstance(config.get(key,''), str):
+                  raise SystemExit('Cloud-Konfigurationswerte muessen Text sein.')
+          ms = config.get('onedrive','')
+          db = config.get('dropbox','')
+          redirect = config.get('dropboxAndroidRedirect','')
+          if ms and not re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', ms):
+              raise SystemExit('OneDrive: Application (client) ID erwartet.')
+          if db and not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', db):
+              raise SystemExit('Dropbox: App key erwartet.')
+          if redirect:
+              u = urlsplit(redirect)
+              if u.scheme != 'https' or not u.hostname or u.username or u.password or u.query or u.fragment or not u.path.endswith('/oauth-android.html'):
+                  raise SystemExit('Dropbox: HTTPS-Adresse der oauth-android.html erwartet.')
+          if db and not redirect:
+              print('Dropbox ohne Android-Rueckleitung: auf Android deaktiviert.')
+          target.write_text('window.EAUTO_CLOUD_PROVIDERS = '+json.dumps(config, ensure_ascii=True)+';\n', encoding='utf-8')
+          PYCODE
       - name: Gradle fest an privaten Schluessel binden
         shell: bash
         run: |
@@ -83,8 +122,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ergebnis
-          cp android-build/app/build/outputs/apk/debug/app-debug.apk ergebnis/E-Auto-Energie-V0.4.11-Test.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs ergebnis/E-Auto-Energie-V0.4.11-Test.apk | tee zertifikat.txt
+          cp android-build/app/build/outputs/apk/debug/app-debug.apk ergebnis/E-Auto-Energie-V0.5.2-Test.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs ergebnis/E-Auto-Energie-V0.5.2-Test.apk | tee zertifikat.txt
           python3 -c 'import re; from pathlib import Path; s=Path("zertifikat.txt").read_text(); h=re.search(r"certificate SHA-1 digest:\s*([0-9a-fA-F:]+)",s).group(1).replace(":", "").upper(); assert len(h)==40; Path("ergebnis/SHA1.txt").write_text(":".join(h[i:i+2] for i in range(0,40,2))+"\n")'
           expected="$EAUTO_EXPECTED_SHA1"
           actual=$(tr -d ':\n\r' < ergebnis/SHA1.txt | tr '[:upper:]' '[:lower:]')
@@ -97,7 +136,7 @@ jobs:
           echo "SHA-1: \`$(cat ergebnis/SHA1.txt)\`" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: E-Auto-Energie-V0.4.11-Android
+          name: E-Auto-Energie-V0.5.2-Android
           path: ergebnis/
           if-no-files-found: error
       - name: Privaten Schluessel vom Runner entfernen
