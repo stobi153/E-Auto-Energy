@@ -1,5 +1,5 @@
 // E-Auto Energie PC only. No global cache fallback, no weather cache changes.
-const VERSION='0.5.3';
+const VERSION='0.5.4';
 const SCOPE=new URL(self.registration.scope);
 const PREFIX='eauto-pc:'+SCOPE.href+':';
 const CACHE=PREFIX+VERSION;
