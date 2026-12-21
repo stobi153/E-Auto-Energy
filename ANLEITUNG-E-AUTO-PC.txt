@@ -1,4 +1,4 @@
-E-Auto Energie PC V0.5.5 – Eingabemasken und breite PC-Ansicht
+E-Auto Energie PC V0.5.6 – Skalierung Routen & Tests
 
 Diese Dateien in das bestehende Fahrzeug-Repository veröffentlichen.
 Drive-Konfiguration drive-config.js und die vorhandene cloud-providers.js nicht überschreiben.
@@ -17,3 +17,5 @@ Neu V0.5.3: Animationen nach Wetter V0.5.9; Menü-Wischgeste innerhalb der linke
 Neu V0.5.4: Scrollbalken ausgeblendet, normales Scrollen bleibt möglich. Keine Umrandung bei Klicks und Touch; dezente graue Fokusmarkierung bei Tastaturbedienung.
 
 Neu V0.5.5: Feste Kopf- und Aktionsbereiche in allen Pop-ups; nur der Inhalt scrollt. Sichtbare Höhe wird bei eingeblendeter Tastatur berücksichtigt. Testbeschreibungen mehrzeilig; PC-Inhalt nutzt fast die gesamte Fensterbreite.
+
+Neu V0.5.6: Eigene sichtbare Breite und Höhe für den Testdialog, auch bei vergrößerter Darstellung, Tastatur und kleinen Fenstern. Standard-Eingabeformulare unverändert.
