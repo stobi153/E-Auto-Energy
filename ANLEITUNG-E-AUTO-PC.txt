@@ -1,4 +1,4 @@
-E-Auto Energie PC V0.5.4 – Scrollleisten und Klick-Fokus
+E-Auto Energie PC V0.5.5 – Eingabemasken und breite PC-Ansicht
 
 Diese Dateien in das bestehende Fahrzeug-Repository veröffentlichen.
 Drive-Konfiguration drive-config.js und die vorhandene cloud-providers.js nicht überschreiben.
@@ -15,3 +15,5 @@ Neu V0.5.2: Skalierung der Kopf- und Favoritenleiste wie Wetter V0.5.8. Verbrenn
 Neu V0.5.3: Animationen nach Wetter V0.5.9; Menü-Wischgeste innerhalb der linken Seite. Android-Systemrand bleibt frei.
 
 Neu V0.5.4: Scrollbalken ausgeblendet, normales Scrollen bleibt möglich. Keine Umrandung bei Klicks und Touch; dezente graue Fokusmarkierung bei Tastaturbedienung.
+
+Neu V0.5.5: Feste Kopf- und Aktionsbereiche in allen Pop-ups; nur der Inhalt scrollt. Sichtbare Höhe wird bei eingeblendeter Tastatur berücksichtigt. Testbeschreibungen mehrzeilig; PC-Inhalt nutzt fast die gesamte Fensterbreite.
