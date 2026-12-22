@@ -1,4 +1,4 @@
-E-Auto Energie PC V0.5.6 – Skalierung Routen & Tests
+E-Auto Energie PC V0.5.7 – App-Dialoge und Vorklimatisierung
 
 Diese Dateien in das bestehende Fahrzeug-Repository veröffentlichen.
 Drive-Konfiguration drive-config.js und die vorhandene cloud-providers.js nicht überschreiben.
@@ -19,3 +19,6 @@ Neu V0.5.4: Scrollbalken ausgeblendet, normales Scrollen bleibt möglich. Keine 
 Neu V0.5.5: Feste Kopf- und Aktionsbereiche in allen Pop-ups; nur der Inhalt scrollt. Sichtbare Höhe wird bei eingeblendeter Tastatur berücksichtigt. Testbeschreibungen mehrzeilig; PC-Inhalt nutzt fast die gesamte Fensterbreite.
 
 Neu V0.5.6: Eigene sichtbare Breite und Höhe für den Testdialog, auch bei vergrößerter Darstellung, Tastatur und kleinen Fenstern. Standard-Eingabeformulare unverändert.
+
+Neu V0.5.7: App-eigene Hinweise und Bestätigungen im Glasdesign statt Browser-/WebView-Dialogen. Vorklimatisierung ohne Ladegerät: SOC-Verlust (Prozentpunkte), separat erfasst und ausgewertet.
+Wichtig: Vor dem ersten Speichern eines SOC-Verlusts beide Geräte auf V0.5.7 bringen, damit beide das neue optionale Messfeld lesen können.
