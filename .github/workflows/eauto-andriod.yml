@@ -1,4 +1,4 @@
-name: E-Auto Energie Android V0.5.7
+name: E-Auto Energie Android V0.5.8
 on:
   workflow_dispatch:
 permissions:
@@ -43,7 +43,7 @@ jobs:
           printf 'EAUTO_KEYSTORE_PATH=%s\nEAUTO_EXPECTED_SHA1=%s\n' "$keystore" "$expected" >> "$GITHUB_ENV"
           echo 'Private, wiederverwendbare Testsignatur aktiv.' >> "$GITHUB_STEP_SUMMARY"
       - name: Quellcode entpacken
-        run: unzip -q E-Auto-Android-V0.5.7-Quellcode.zip -d android-build
+        run: unzip -q E-Auto-Android-V0.5.8-Quellcode.zip -d android-build
       - name: Oeffentliche Cloud-Client-IDs aus Repository uebernehmen
         shell: bash
         run: |
@@ -122,8 +122,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ergebnis
-          cp android-build/app/build/outputs/apk/debug/app-debug.apk ergebnis/E-Auto-Energie-V0.5.7-Test.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs ergebnis/E-Auto-Energie-V0.5.7-Test.apk | tee zertifikat.txt
+          cp android-build/app/build/outputs/apk/debug/app-debug.apk ergebnis/E-Auto-Energie-V0.5.8-Test.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs ergebnis/E-Auto-Energie-V0.5.8-Test.apk | tee zertifikat.txt
           python3 -c 'import re; from pathlib import Path; s=Path("zertifikat.txt").read_text(); h=re.search(r"certificate SHA-1 digest:\s*([0-9a-fA-F:]+)",s).group(1).replace(":", "").upper(); assert len(h)==40; Path("ergebnis/SHA1.txt").write_text(":".join(h[i:i+2] for i in range(0,40,2))+"\n")'
           expected="$EAUTO_EXPECTED_SHA1"
           actual=$(tr -d ':\n\r' < ergebnis/SHA1.txt | tr '[:upper:]' '[:lower:]')
@@ -136,7 +136,7 @@ jobs:
           echo "SHA-1: \`$(cat ergebnis/SHA1.txt)\`" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: E-Auto-Energie-V0.5.7-Android
+          name: E-Auto-Energie-V0.5.8-Android
           path: ergebnis/
           if-no-files-found: error
       - name: Privaten Schluessel vom Runner entfernen
