@@ -1,4 +1,4 @@
-E-Auto Energie PC V0.5.7 – App-Dialoge und Vorklimatisierung
+E-Auto Energie PC V0.5.8 – Glasleiste, Diagramme und Randgeste
 
 Diese Dateien in das bestehende Fahrzeug-Repository veröffentlichen.
 Drive-Konfiguration drive-config.js und die vorhandene cloud-providers.js nicht überschreiben.
@@ -22,3 +22,9 @@ Neu V0.5.6: Eigene sichtbare Breite und Höhe für den Testdialog, auch bei verg
 
 Neu V0.5.7: App-eigene Hinweise und Bestätigungen im Glasdesign statt Browser-/WebView-Dialogen. Vorklimatisierung ohne Ladegerät: SOC-Verlust (Prozentpunkte), separat erfasst und ausgewertet.
 Wichtig: Vor dem ersten Speichern eines SOC-Verlusts beide Geräte auf V0.5.7 bringen, damit beide das neue optionale Messfeld lesen können.
+
+Neu V0.5.8: Favoritenleiste im Glasdesign; Diagramme unter Routen & Tests
+passen sich an die Kachelbreite an und scrollen bei langen Reihen nur
+innerhalb des Diagramms. Touch-Wischgeste zum Menü beginnt direkt links
+im oberen Dreiviertel der sichtbaren App-Fläche; Android-Systemgesten
+haben außerhalb der Menüzone weiterhin Vorrang.
